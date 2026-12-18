@@ -1,0 +1,25 @@
+# Vagrantfile — Despliegue automatizado con redes Bridged, NAT y Host-Only (Tarea 5.2)
+Vagrant.configure("2") do |config|
+  config.vm.define "srv-admin-u5" do |srv|
+    srv.vm.box = "ubuntu/noble64"
+    srv.vm.hostname = "srv-admin-u5"
+
+    # Red Bridged (integración directa a la LAN física)
+    srv.vm.network "public_network"
+    # Red Host-Only / Interna para segmento corporativo aislado
+    srv.vm.network "private_network", ip: "192.168.50.1"
+    # Reenvío de puertos sobre interfaz NAT por defecto
+    srv.vm.network "forwarded_port", guest: 443, host: 8443
+
+    # Carpeta compartida Anfitrión <-> Huésped
+    srv.vm.synced_folder "./shared_vol", "/mnt/compartido"
+
+    srv.vm.provider "libvirt" do |lv|
+      lv.cpus = 2
+      lv.memory = 2048
+      lv.storage_pool_name = "default"
+      lv.disk_bus = "virtio"
+      lv.nic_model_type = "virtio"
+    end
+  end
+end

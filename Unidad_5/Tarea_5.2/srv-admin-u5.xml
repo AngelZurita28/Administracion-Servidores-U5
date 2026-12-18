@@ -1,0 +1,35 @@
+<!-- Definición libvirt/KVM (XML) — srv-admin-u5 (Tarea 5.2 / 5.3) -->
+<domain type='kvm'>
+  <name>srv-admin-u5</name>
+  <memory unit='MiB'>2048</memory>
+  <currentMemory unit='MiB'>2048</currentMemory>
+  <vcpu placement='static'>2</vcpu>
+  <os>
+    <type arch='x86_64' machine='q35'>hvm</type>
+    <boot dev='hd'/>
+  </os>
+  <devices>
+    <!-- Disco qcow2 con aprovisionamiento fino (Thin Provisioning) -->
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' discard='unmap'/>
+      <source file='/var/lib/libvirt/images/srv-admin-u5-os.qcow2'/>
+      <target dev='vda' bus='virtio'/>
+    </disk>
+    <!-- Adaptador 1: NAT (salida externa) -->
+    <interface type='network'>
+      <source network='default'/>
+      <model type='virtio'/>
+    </interface>
+    <!-- Adaptador 2: Puente corporativo (Bridge / Red Interna 192.168.50.0/24) -->
+    <interface type='bridge'>
+      <source bridge='br-corp'/>
+      <model type='virtio'/>
+    </interface>
+    <!-- Carpeta compartida Anfitrión -> Huésped (virtio-9p) -->
+    <filesystem type='mount' accessmode='mapped'>
+      <source dir='/home/angel/Documents/Tareas/Administracion/Actividad_U5/shared_vol'/>
+      <target dir='host_shared'/>
+    </filesystem>
+    <memballoon model='virtio'/>
+  </devices>
+</domain>
